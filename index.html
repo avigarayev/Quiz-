@@ -1,0 +1,1029 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>קרב מוחות | יאנקיל נגד פיצ</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root {
+    --bg: #050714;
+    --panel: rgba(16, 22, 48, 0.94);
+    --panel-border: rgba(83, 229, 255, 0.28);
+    --cyan: #00f0ff;
+    --pink: #ff2a85;
+    --purple: #9d4edd;
+    --gold: #ffd166;
+    --green: #00f5a0;
+    --red: #ff3860;
+    --text: #ffffff;
+    --muted: #9aa5ce;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(circle at 15% 15%, rgba(0, 240, 255, 0.14), transparent 38%),
+      radial-gradient(circle at 85% 20%, rgba(255, 42, 133, 0.16), transparent 40%),
+      radial-gradient(circle at 50% 85%, rgba(157, 78, 221, 0.18), transparent 45%),
+      var(--bg);
+    overflow-x: hidden;
+  }
+
+  button, input { font: inherit; }
+
+  button {
+    border: 0;
+    border-radius: 16px;
+    padding: 15px 24px;
+    font-weight: 900;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    color: #050814;
+    background: linear-gradient(135deg, var(--cyan), #638cff);
+    box-shadow: 0 8px 28px rgba(0, 240, 255, 0.35);
+  }
+  button:hover:not(:disabled) { transform: translateY(-2px) scale(1.02); }
+  button:active:not(:disabled) { transform: scale(0.98); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
+
+  .btn-pink {
+    color: #fff;
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+    box-shadow: 0 8px 28px rgba(255, 42, 133, 0.35);
+  }
+  .btn-secondary {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: none;
+  }
+  .btn-gold {
+    color: #1a1200;
+    background: linear-gradient(135deg, #ffe066, #ff9f1c);
+    box-shadow: 0 8px 28px rgba(255, 209, 102, 0.35);
+  }
+  .btn-small {
+    padding: 8px 14px;
+    font-size: 13px;
+    border-radius: 12px;
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 4vw;
+    background: rgba(5, 7, 20, 0.72);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .brand { font-size: 22px; font-weight: 900; letter-spacing: 1px; }
+  .brand span { color: var(--cyan); text-shadow: 0 0 12px rgba(0, 240, 255, 0.7); }
+  .header-actions { display: flex; gap: 10px; align-items: center; }
+
+  main { max-width: 1280px; margin: 0 auto; padding: 20px 4vw 50px; }
+  .screen { display: none; animation: fadeIn 0.35s ease; }
+  .screen.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulseGlow {
+    0%, 100% { box-shadow: 0 0 18px rgba(0, 240, 255, 0.35); }
+    50% { box-shadow: 0 0 34px rgba(255, 42, 133, 0.55); }
+  }
+
+  .hero { text-align: center; padding: 3vh 0 2.5vh; }
+  .eyebrow {
+    display: inline-block;
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: rgba(0, 240, 255, 0.12);
+    border: 1px solid rgba(0, 240, 255, 0.35);
+    color: var(--cyan);
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 2px;
+  }
+  .hero h1 {
+    font-size: clamp(44px, 7.5vw, 88px);
+    margin: 14px 0 10px;
+    line-height: 1.05;
+    text-shadow: 0 6px 30px rgba(0, 0, 0, 0.6);
+  }
+  .hero h1 .p1-txt { color: var(--cyan); text-shadow: 0 0 26px rgba(0, 240, 255, 0.65); }
+  .hero h1 .vs-txt { color: var(--gold); font-size: 0.72em; margin: 0 10px; }
+  .hero h1 .p2-txt { color: var(--pink); text-shadow: 0 0 26px rgba(255, 42, 133, 0.65); }
+  .hero p { color: var(--muted); font-size: clamp(16px, 2vw, 22px); margin: 0; }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 26px;
+    padding: 26px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+  }
+
+  .scoreboard {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 16px;
+    align-items: center;
+    margin: 14px 0 20px;
+  }
+  .player-card {
+    padding: 16px 20px;
+    border-radius: 20px;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.04);
+    border: 2px solid rgba(255, 255, 255, 0.12);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+  .player-card.p1 { border-color: rgba(0, 240, 255, 0.45); }
+  .player-card.p2 { border-color: rgba(255, 42, 133, 0.45); }
+  .player-card.answered { transform: scale(1.03); background: rgba(255, 209, 102, 0.12); border-color: var(--gold); }
+  .player-card .name { font-size: clamp(20px, 2.4vw, 28px); font-weight: 900; }
+  .player-card.p1 .name { color: var(--cyan); }
+  .player-card.p2 .name { color: var(--pink); }
+  .player-card .score { font-size: clamp(32px, 4.2vw, 52px); font-weight: 900; line-height: 1.1; }
+  .player-card .status { font-size: 14px; color: var(--muted); margin-top: 4px; font-weight: 700; }
+
+  .manual-score-bar {
+    display: none;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .manual-score-bar.show { display: flex; }
+
+  .timer-wrap { text-align: center; min-width: 110px; }
+  .timer-circle {
+    width: 88px;
+    height: 88px;
+    margin: 0 auto;
+    border-radius: 50%;
+    border: 6px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    font-weight: 900;
+    color: var(--gold);
+    background: rgba(255, 209, 102, 0.08);
+    box-shadow: 0 0 24px rgba(255, 209, 102, 0.3);
+  }
+  .timer-circle.urgent { border-color: var(--red); color: var(--red); animation: pulseGlow 0.8s infinite; }
+
+  .topline {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    color: var(--muted);
+    font-weight: 800;
+    font-size: 15px;
+  }
+  .badge {
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(157, 78, 221, 0.25);
+    border: 1px solid rgba(157, 78, 221, 0.6);
+    color: #fff;
+    font-size: 13px;
+  }
+  .badge.bonus {
+    background: rgba(255, 209, 102, 0.2);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .progress {
+    height: 10px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 99px;
+    overflow: hidden;
+    margin: 12px 0 18px;
+  }
+  .progress div {
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, var(--cyan), var(--purple), var(--pink));
+    transition: width 0.4s ease;
+  }
+
+  .question-text {
+    font-size: clamp(24px, 3.4vw, 42px);
+    font-weight: 900;
+    line-height: 1.3;
+    text-align: center;
+    margin: 18px auto 26px;
+    max-width: 960px;
+  }
+
+  .answers-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .answer-card {
+    background: rgba(28, 36, 72, 0.9);
+    border: 2px solid rgba(255, 255, 255, 0.16);
+    color: #fff;
+    padding: 20px 22px;
+    border-radius: 18px;
+    font-size: clamp(18px, 2.2vw, 25px);
+    font-weight: 800;
+    text-align: right;
+    min-height: 78px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: none;
+  }
+  .answer-num {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 240, 255, 0.18);
+    color: var(--cyan);
+    font-weight: 900;
+  }
+  .answer-card.correct {
+    background: linear-gradient(135deg, #0b5d42, #0f8a60);
+    border-color: var(--green);
+    box-shadow: 0 0 26px rgba(0, 245, 160, 0.45);
+  }
+  .answer-card.wrong {
+    background: rgba(120, 24, 52, 0.85);
+    border-color: var(--red);
+    opacity: 0.72;
+  }
+
+  .feedback {
+    text-align: center;
+    font-size: clamp(18px, 2.2vw, 24px);
+    font-weight: 900;
+    color: var(--gold);
+    min-height: 34px;
+    margin: 18px 0 8px;
+  }
+
+  .actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 20px;
+  }
+
+  .lobby-grid {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 28px;
+    align-items: center;
+  }
+  .qr-box {
+    background: #fff;
+    padding: 14px;
+    border-radius: 18px;
+    width: 210px;
+    height: 210px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    box-shadow: 0 0 30px rgba(0, 240, 255, 0.35);
+    color: #111;
+    font-size: 13px;
+    font-weight: 800;
+    text-align: center;
+  }
+  .room-code {
+    font-size: clamp(18px, 2.4vw, 28px);
+    font-weight: 900;
+    color: var(--cyan);
+    letter-spacing: 1px;
+    word-break: break-all;
+    margin: 6px 0 12px;
+  }
+  .conn-pills { display: flex; gap: 12px; flex-wrap: wrap; margin: 14px 0; }
+  .pill {
+    padding: 8px 16px;
+    border-radius: 12px;
+    font-weight: 800;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+  }
+  .pill.ready-p1 { background: rgba(0, 240, 255, 0.2); border-color: var(--cyan); color: var(--cyan); }
+  .pill.ready-p2 { background: rgba(255, 42, 133, 0.2); border-color: var(--pink); color: var(--pink); }
+
+  /* Phone Controller */
+  .phone-wrap { max-width: 500px; margin: 3vh auto; }
+  .phone-answer {
+    width: 100%;
+    margin: 8px 0;
+    padding: 18px;
+    text-align: center;
+    justify-content: center;
+    font-size: 20px;
+  }
+  input[type=text] {
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(5, 8, 20, 0.9);
+    color: #fff;
+    font-size: 16px;
+    margin: 10px 0;
+  }
+
+  .small { color: var(--muted); font-size: 14px; line-height: 1.5; }
+  .winner-trophy { font-size: 72px; margin-bottom: 6px; }
+  #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 999; }
+
+  @media (max-width: 760px) {
+    .answers-grid { grid-template-columns: 1fr; }
+    .lobby-grid { grid-template-columns: 1fr; text-align: center; }
+    .conn-pills { justify-content: center; }
+    .scoreboard { grid-template-columns: 1fr 1fr; }
+    .timer-wrap { grid-column: 1 / -1; order: -1; }
+  }
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+
+<header>
+  <div class="brand">⚡ קרב <span>מוחות</span></div>
+  <div class="header-actions">
+    <button id="soundToggle" class="btn-secondary btn-small">🔊 סאונד: פעיל</button>
+  </div>
+</header>
+
+<main>
+  <!-- מסך פתיחה -->
+  <section id="home" class="screen active">
+    <div class="hero">
+      <div class="eyebrow">שעשועון טריוויה ביתי • 6 סיבובים • 30 שאלות</div>
+      <h1><span class="p1-txt">יאנקיל</span><span class="vs-txt">VS</span><span class="p2-txt">פיצ</span></h1>
+      <p>הטלוויזיה היא האולפן. הטלפונים הם השלטים. מי אלוף הערב?</p>
+    </div>
+
+    <div class="panel" style="text-align:center;">
+      <div class="scoreboard" style="grid-template-columns: 1fr 1fr;">
+        <div class="player-card p1">
+          <div class="name">יאנקיל</div>
+          <div class="status">שחקן 1 • צוות כחול</div>
+        </div>
+        <div class="player-card p2">
+          <div class="name">פיצ</div>
+          <div class="status">שחקן 2 • צוות ורוד</div>
+        </div>
+      </div>
+
+      <p class="small" style="max-width:680px;margin:0 auto;">
+        תשובה נכונה: <b>100 נק׳</b> • תשובה מהירה (תוך 5 שניות): <b>+50 בונוס</b> • גמר בונוס: <b>200 נק׳</b> • זמן לשאלה: <b>20 שניות</b>
+      </p>
+
+      <div class="actions">
+        <button id="hostBtn" style="font-size:19px;padding:18px 30px;">📺 פתיחת המשחק בטלוויזיה</button>
+        <button id="joinBtn" class="btn-pink" style="font-size:19px;padding:18px 30px;">📱 כניסה מהטלפון</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- חדר המתנה ו-QR -->
+  <section id="lobby" class="screen">
+    <div class="hero" style="padding-bottom:12px;">
+      <div class="eyebrow">חדר המשחק מוכן</div>
+      <h1>סרקו <b>והצטרפו</b></h1>
+      <p>כל שחקן סורק את ה-QR בטלפון שלו ובוחר יאנקיל או פיצ.</p>
+    </div>
+
+    <div class="panel">
+      <div class="lobby-grid">
+        <div>
+          <div id="qrcode" class="qr-box">טוען קוד QR...</div>
+        </div>
+        <div>
+          <div class="small">קוד חדר (או קישור הצטרפות ידני):</div>
+          <div id="roomCode" class="room-code">פותח חדר...</div>
+          <div id="joinLinkFallback" class="small" style="word-break:break-all;margin-bottom:8px;"></div>
+          <div id="connStatus" class="small">ממתינים לשרת החיבור...</div>
+
+          <div class="conn-pills">
+            <div id="pillP1" class="pill">יאנקיל: ממתין...</div>
+            <div id="pillP2" class="pill">פיצ: ממתין...</div>
+          </div>
+
+          <div class="actions" style="justify-content:flex-start;">
+            <button id="startBtn" class="btn-gold" disabled>🚀 מתחילים לשחק!</button>
+            <button id="demoStartBtn" class="btn-secondary">התחלה ללא טלפונים (מצב שלט)</button>
+          </div>
+          <p class="small" style="margin-top:12px;">
+            חשוב: יש לפתוח את המשחק מכתובת אינטרנט (https://) ולא מקובץ מקומי (file://).
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- מסך המשחק בטלוויזיה -->
+  <section id="game" class="screen">
+    <div class="topline">
+      <span id="roundName" class="badge">סיבוב 1</span>
+      <span id="qCount">שאלה 1 מתוך 30</span>
+      <span id="pointsBadge" class="badge">100 נקודות</span>
+    </div>
+    <div class="progress"><div id="bar"></div></div>
+
+    <div class="scoreboard">
+      <div class="player-card p1" id="card1">
+        <div class="name">יאנקיל</div>
+        <div class="score" id="score1">0</div>
+        <div class="status" id="status1">ממתין לתשובה</div>
+        <div class="manual-score-bar" id="manual1">
+          <button class="btn-small" onclick="addManualScore(0, 100)">+100</button>
+          <button class="btn-small btn-gold" onclick="addManualScore(0, 200)">+200</button>
+        </div>
+      </div>
+      <div class="timer-wrap">
+        <div class="timer-circle" id="timer">20</div>
+      </div>
+      <div class="player-card p2" id="card2">
+        <div class="name">פיצ</div>
+        <div class="score" id="score2">0</div>
+        <div class="status" id="status2">ממתין לתשובה</div>
+        <div class="manual-score-bar" id="manual2">
+          <button class="btn-small btn-pink" onclick="addManualScore(1, 100)">+100</button>
+          <button class="btn-small btn-gold" onclick="addManualScore(1, 200)">+200</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div id="question" class="question-text"></div>
+      <div id="answers" class="answers-grid"></div>
+      <div id="feedback" class="feedback"></div>
+
+      <div class="actions">
+        <button id="nextBtn" class="btn-gold" disabled>לשאלה הבאה ←</button>
+        <button id="revealBtn" class="btn-secondary">חשוף תשובה</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- שלט הטלפון -->
+  <section id="phone" class="screen">
+    <div class="phone-wrap panel">
+      <div class="eyebrow" style="display:block;text-align:center;">שלט שחקן אישי</div>
+      <h2 id="phoneTitle" style="text-align:center;margin:12px 0;">התחברות לחדר</h2>
+
+      <div id="phoneJoin">
+        <input id="roomInput" type="text" placeholder="הדבק קוד חדר (או סרוק QR מהטלוויזיה)">
+        <p class="small" style="text-align:center;margin:8px 0;">בחר מי משחק מהטלפון הזה:</p>
+        <div class="actions" style="flex-direction:column;">
+          <button id="pickYankil" style="width:100%;">אני יאנקיל 🔵</button>
+          <button id="pickPitz" class="btn-pink" style="width:100%;">אני פיצ 🩷</button>
+        </div>
+        <div id="phoneJoinMsg" class="feedback" style="font-size:15px;"></div>
+      </div>
+
+      <div id="phonePlay" style="display:none;">
+        <div class="topline" style="margin-bottom:10px;">
+          <span id="phoneRound" class="badge">ממתין</span>
+          <span id="phoneTimer" style="color:var(--gold);font-weight:900;">20 שנ׳</span>
+        </div>
+        <h2 id="phoneQuestion" style="text-align:center;font-size:20px;line-height:1.35;">ממתינים לתחילת השאלה בטלוויזיה...</h2>
+        <div id="phoneAnswers"></div>
+        <div id="phoneFeedback" class="feedback" style="font-size:18px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- מסך סיום -->
+  <section id="end" class="screen">
+    <div class="hero">
+      <div class="winner-trophy">🏆</div>
+      <div class="eyebrow">GAME OVER • תוצאות הגמר</div>
+      <h1 id="winner">הקרב הוכרע!</h1>
+      <p id="winnerSub">איזה ערב של קרב מוחות!</p>
+    </div>
+
+    <div class="panel">
+      <div class="scoreboard" style="grid-template-columns:1fr 1fr;">
+        <div class="player-card p1">
+          <div class="name">יאנקיל</div>
+          <div class="score" id="final1">0</div>
+        </div>
+        <div class="player-card p2">
+          <div class="name">פיצ</div>
+          <div class="score" id="final2">0</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="againBtn" class="btn-gold" style="font-size:20px;padding:18px 32px;">🔁 משחק חוזר</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+// ==================== מאגר 30 שאלות טקסט מדויקות (6 סיבובים) ====================
+const QUESTIONS = [
+  // סיבוב 1: סדרות נוסטלגיות מערוץ הילדים (5 שאלות)
+  { round: "סיבוב 1: ערוץ הילדים", cat: "נוסטלגיה", q: "איך קראו לשעשועון האינטראקטיבי של ערוץ הילדים שבו צופים בבית שלטו בדמות בעזרת מקשי הטלפון?", a: ["הוגו", "ששטוס", "הכספת", "גלגל המזל"], c: 0 },
+  { round: "סיבוב 1: ערוץ הילדים", cat: "נוסטלגיה", q: "בסדרה 'השמיניה', מה הייתה המטרה של דדי דביר כשהקים את הכיתה המיוחדת?", a: ["לפתח את כוח ה'למדא' של השמינייה", "לפתור תעלומה בבית הספר", "לזכות באליפות המדעים הארצית", "לבנות חללית"], c: 0 },
+  { round: "סיבוב 1: ערוץ הילדים", cat: "נוסטלגיה", q: "מה היה פרס הגמר המפורסם בתוכנית התחרויות 'ששטוס'?", a: ["טיסה לחו\"ל לכל הכיתה", "מחשב לכל תלמיד", "מנוי שנתי לסופרלנד", "הופעה פרטית של הפיג'מות"], c: 0 },
+  { round: "סיבוב 1: ערוץ הילדים", cat: "נוסטלגיה", q: "בסדרה 'האי', באיזה תאריך אמור היה להתרחש הפגיעה של האסטרואיד בכדור הארץ?", a: ["9 בספטמבר 2009", "1 בינואר 2000", "21 בדצמבר 2012", "15 במאי 2008"], c: 0 },
+  { round: "סיבוב 1: ערוץ הילדים", cat: "נוסטלגיה", q: "מי היה המנחה האייקוני של ערוץ הילדים שכיכב בפינה 'עודד אמר'?", a: ["עודד מנשה", "טל מוסרי", "קובי מחט", "תום אבני"], c: 0 },
+
+  // סיבוב 2: הפיג'מות (5 שאלות)
+  { round: "סיבוב 2: הפיג'מות", cat: "הפיג'מות", q: "איך נקרא עסק ההמבורגרים של גרי מנדלבאום בסדרה 'הפיג'מות'?", a: ["המבורגרי", "בורגרי", "הפיצרייה של גרי", "פאפא גרי"], c: 0 },
+  { round: "סיבוב 2: הפיג'מות", cat: "הפיג'מות", q: "איך קראו לבתו של גרי מנדלבאום שמופיעה פעמים רבות בסדרה?", a: ["רוני מנדלבאום", "אלונה טל", "ימית סול", "דנה פרידר"], c: 0 },
+  { round: "סיבוב 2: הפיג'מות", cat: "הפיג'מות", q: "מאיזו עיר עברו אילן, קובי ועודד לתל אביב בתחילת הסדרה?", a: ["נתניה", "חיפה", "באר שבע", "אילת"], c: 0 },
+  { round: "סיבוב 2: הפיג'מות", cat: "הפיג'מות", q: "איזו דמות מפוצלת של קובי פרג' היא קולגיאלית ומסודרת במיוחד ומופיעה עם משקפיים?", a: ["פרדי נייס טו מיט", "נג'י קומרדין", "סבבה סאלי", "מרסל פוארו"], c: 0 },
+  { round: "סיבוב 2: הפיג'מות", cat: "הפיג'מות", q: "מהו המשפט הקבוע והמזוהה ביותר עם עודד פז כשהוא נתקע או שוכח משהו?", a: ["חייב ללכת, חייב ללכת!", "למה?!", "ניניניניני", "בייוש"], c: 0 },
+
+  // סיבוב 3: תיאוריה לרכב (5 שאלות)
+  { round: "סיבוב 3: תיאוריה לרכב", cat: "נהיגה ותמרורים", q: "מהי המהירות המרבית המותרת לרכב פרטי בדרך בינעירונית עם שטח הפרדה בנוי (ללא תמרור אחר)?", a: ["90 קמ\"ש", "80 קמ\"ש", "100 קמ\"ש", "110 קמ\"ש"], c: 0 },
+  { round: "סיבוב 3: תיאוריה לרכב", cat: "נהיגה ותמרורים", q: "איזו צורה יש לתמרור 'עצור' בישראל?", a: ["מתומן (8 צלעות)", "משולש הפוך", "עיגול", "מרובע"], c: 0 },
+  { round: "סיבוב 3: תיאוריה לרכב", cat: "נהיגה ותמרורים", q: "מתי חובה להדליק אורות מעבר (נמוכים) ברכב פרטי גם בשעות היום בכביש בינעירוני?", a: ["מ-1 בנובמבר עד 31 במרץ", "כל השנה", "רק כשיורד גשם", "מ-1 בדצמבר עד 1 במרץ"], c: 0 },
+  { round: "סיבוב 3: תיאוריה לרכב", cat: "נהיגה ותמרורים", q: "באיזה מרחק לפחות לפני מעבר חצייה אסור לעצור או לחנות רכב?", a: ["12 מטרים", "5 מטרים", "20 מטרים", "2 מטרים"], c: 0 },
+  { round: "סיבוב 3: תיאוריה לרכב", cat: "נהיגה ותמרורים", q: "מה משמעות קו הפרדה רצוף לבן בכביש?", a: ["אסור לחצות אותו לשם עקיפה או פנייה", "מותר לחצות בזהירות", "מיועד לתחבורה ציבורית בלבד", "מציין סוף כביש מהיר"], c: 0 },
+
+  // סיבוב 4: טיסות, תעופה ושדות תעופה (5 שאלות)
+  { round: "סיבוב 4: עולם התעופה", cat: "טיסות", q: "מהו קוד שדה התעופה (IATA) של נמל התעופה בן-גוריון?", a: ["TLV", "BGV", "ISR", "BGN"], c: 0 },
+  { round: "סיבוב 4: עולם התעופה", cat: "טיסות", q: "מה פירוש הקיצור ETA על לוח הטיסות?", a: ["זמן הגעה משוער", "זמן המראה בפועל", "זמן עלייה למטוס", "שדה תעופה חלופי"], c: 0 },
+  { round: "סיבוב 4: עולם התעופה", cat: "טיסות", q: "איזה מכשיר במטוס מקליט את נתוני הטיסה ואת השיחות בתא הטייס (וצבעו בפועל כתום)?", a: ["הקופסה השחורה", "טייס אוטומטי", "רדאר מזג אוויר", "טרנספונדר"], c: 0 },
+  { round: "סיבוב 4: עולם התעופה", cat: "טיסות", q: "מהו המושג 'קונקשן' (Connection) בטיסות?", a: ["עצירת ביניים והחלפת מטוס ליעד הסופי", "טיסה ישירה ללא עצירות", "שדרוג למחלקת עסקים", "תשלום על מזוודה"], c: 0 },
+  { round: "סיבוב 4: עולם התעופה", cat: "טיסות", q: "מאיזה טרמינל בנתב\"ג ממריאות כיום רוב הטיסות הבינלאומיות הסדירות?", a: ["טרמינל 3", "טרמינל 1", "טרמינל 2", "טרמינל 4"], c: 0 },
+
+  // סיבוב 5: מוזיקה ישראלית ומזרחית – טקסט בלבד (5 שאלות)
+  { round: "סיבוב 5: מוזיקה ישראלית ומזרחית", cat: "מוזיקה", q: "מי הזמר שביצע את הלהיט הענק 'דרך השלום'?", a: ["פאר טסי", "אייל גולן", "עומר אדם", "משה פרץ"], c: 0 },
+  { round: "סיבוב 5: מוזיקה ישראלית ומזרחית", cat: "מוזיקה", q: "מי שרה את השיר המוכר 'אתה תותח'?", a: ["שרית חדד", "זהבה בן", "עדן בן זקן", "ריטה"], c: 0 },
+  { round: "סיבוב 5: מוזיקה ישראלית ומזרחית", cat: "מוזיקה", q: "איזה אמן ישראלי ביצע את השיר 'צליל מיתר'?", a: ["אייל גולן", "קובי פרץ", "שלומי שבת", "ישי לוי"], c: 0 },
+  { round: "סיבוב 5: מוזיקה ישראלית ומזרחית", cat: "מוזיקה", q: "מי שר את השיר 'מתנות קטנות'?", a: ["רמי קלינשטיין", "שלמה ארצי", "אריק איינשטיין", "עידן רייכל"], c: 0 },
+  { round: "סיבוב 5: מוזיקה ישראלית ומזרחית", cat: "מוזיקה", q: "מי ביצע את השיר 'אור גדול'?", a: ["אמיר דדון", "חנן בן ארי", "נתן גושן", "מוקי"], c: 0 },
+
+  // סיבוב 6: גמר ידע כללי ובונוס – 200 נקודות! (5 שאלות)
+  { round: "סיבוב 6: גמר בונוס (200 נק׳)", cat: "גמר ידע כללי", q: "מהי בירת אוסטרליה?", a: ["קנברה", "סידני", "מלבורן", "בריסביין"], c: 0, bonus: true },
+  { round: "סיבוב 6: גמר בונוס (200 נק׳)", cat: "גמר ידע כללי", q: "איזה איבר בגוף האדם מייצר את ההורמון אינסולין?", a: ["הלבלב", "הכבד", "הכליות", "הטחול"], c: 0, bonus: true },
+  { round: "סיבוב 6: גמר בונוס (200 נק׳)", cat: "גמר ידע כללי", q: "איזה כוכב לכת הוא הגדול ביותר במערכת השמש?", a: ["צדק (יופיטר)", "שבתאי", "אורנוס", "נפטון"], c: 0, bonus: true },
+  { round: "סיבוב 6: גמר בונוס (200 נק׳)", cat: "גמר ידע כללי", q: "כמה יבשות יש בכדור הארץ לפי החלוקה הגיאוגרפית המקובלת?", a: ["7", "6", "5", "8"], c: 0, bonus: true },
+  { round: "סיבוב 6: גמר בונוס (200 נק׳)", cat: "גמר ידע כללי", q: "באיזו שנה הוקמה מדינת ישראל?", a: ["1948", "1947", "1949", "1950"], c: 0, bonus: true }
+];
+
+// ערבוב סדר התשובות תוך שמירה על התשובה הנכונה
+QUESTIONS.forEach(q => {
+  const correctText = q.a[q.c];
+  for (let i = q.a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [q.a[i], q.a[j]] = [q.a[j], q.a[i]];
+  }
+  q.c = q.a.indexOf(correctText);
+});
+
+// ==================== מנוע סאונד מובנה (Web Audio API) ====================
+let soundEnabled = true;
+let audioCtx = null;
+function playTone(freq, duration, type = 'sine', vol = 0.14) {
+  if (!soundEnabled) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.value = vol;
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+    osc.stop(audioCtx.currentTime + duration);
+  } catch (e) {}
+}
+const sfx = {
+  tick: () => playTone(880, 0.06, 'sine', 0.05),
+  correct: () => { playTone(523, 0.14, 'triangle'); setTimeout(() => playTone(659, 0.16, 'triangle'), 120); setTimeout(() => playTone(784, 0.28, 'triangle'), 240); },
+  wrong: () => { playTone(220, 0.2, 'sawtooth', 0.08); setTimeout(() => playTone(180, 0.3, 'sawtooth', 0.08), 160); },
+  win: () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.28, 'triangle', 0.16), i * 150)); }
+};
+
+// ==================== משתני מערכת ====================
+const $ = id => document.getElementById(id);
+let peer = null;
+let phoneConn = null;
+let hostConns = {}; // { 'יאנקיל': conn, 'פיצ': conn }
+let myName = '';
+let roomId = '';
+let demoMode = false;
+
+let idx = 0;
+let scores = [0, 0];
+let answered = [false, false];
+let timer = null;
+let seconds = 20;
+let currentQ = null;
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  $(id).classList.add('active');
+}
+
+function updateScoreboard() {
+  $('score1').textContent = scores[0];
+  $('score2').textContent = scores[1];
+}
+
+function addManualScore(pIdx, pts) {
+  scores[pIdx] += pts;
+  updateScoreboard();
+  sfx.correct();
+}
+
+function updateLobbyPills() {
+  const hasP1 = Boolean(hostConns['יאנקיל'] && hostConns['יאנקיל'].open);
+  const hasP2 = Boolean(hostConns['פיצ'] && hostConns['פיצ'].open);
+
+  $('pillP1').textContent = hasP1 ? 'יאנקיל: מחובר! ✓' : 'יאנקיל: ממתין...';
+  $('pillP1').className = hasP1 ? 'pill ready-p1' : 'pill';
+
+  $('pillP2').textContent = hasP2 ? 'פיצ: מחובר! ✓' : 'פיצ: ממתין...';
+  $('pillP2').className = hasP2 ? 'pill ready-p2' : 'pill';
+
+  $('startBtn').disabled = !(hasP1 || hasP2);
+}
+
+function broadcast(payload) {
+  Object.values(hostConns).forEach(c => {
+    if (c && c.open) c.send(payload);
+  });
+}
+
+// ==================== פתיחת חדר בטלוויזיה (HOST) ====================
+function startHost() {
+  show('lobby');
+  $('connStatus').textContent = 'מתחבר לשרת PeerJS...';
+
+  if (typeof Peer === 'undefined') {
+    $('connStatus').textContent = 'לא ניתן לטעון את ספריית PeerJS. בדקו חיבור לאינטרנט או השתמשו במצב שלט.';
+    $('qrcode').textContent = 'אין חיבור ל-PeerJS';
+    return;
+  }
+
+  if (peer) {
+    try { peer.destroy(); } catch (e) {}
+  }
+
+  peer = new Peer({
+    config: {
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' }
+      ]
+    }
+  });
+
+  peer.on('open', id => {
+    roomId = id;
+    $('roomCode').textContent = id;
+    $('connStatus').textContent = 'החדר פעיל! סרקו את ה-QR מהטלפונים.';
+    const joinUrl = location.href.split('?')[0] + '?join=' + encodeURIComponent(id);
+    $('joinLinkFallback').textContent = 'קישור לגיבוי: ' + joinUrl;
+    $('qrcode').innerHTML = '';
+    if (typeof QRCode !== 'undefined') {
+      new QRCode($('qrcode'), { text: joinUrl, width: 180, height: 180 });
+    } else {
+      $('qrcode').textContent = 'העתיקו את הקוד משמאל';
+    }
+  });
+
+  peer.on('error', err => {
+    $('connStatus').textContent = 'שגיאת חיבור (' + err.type + '). ניתן להשתמש במצב שלט בטלוויזיה.';
+  });
+
+  peer.on('connection', conn => {
+    let boundPlayer = null;
+
+    conn.on('data', data => {
+      if (data.type === 'join') {
+        const player = data.player;
+        if (player !== 'יאנקיל' && player !== 'פיצ') return;
+        boundPlayer = player;
+        hostConns[player] = conn;
+        conn.send({ type: 'joined', player });
+        updateLobbyPills();
+      }
+      if (data.type === 'answer') {
+        receiveAnswer(data.player, data.choice);
+      }
+    });
+
+    conn.on('close', () => {
+      if (boundPlayer && hostConns[boundPlayer] === conn) {
+        delete hostConns[boundPlayer];
+        updateLobbyPills();
+      }
+    });
+
+    conn.on('error', () => {
+      if (boundPlayer && hostConns[boundPlayer] === conn) {
+        delete hostConns[boundPlayer];
+        updateLobbyPills();
+      }
+    });
+  });
+}
+
+// ==================== ניהול שאלות וניקוד ====================
+function startQuestion() {
+  if (idx >= QUESTIONS.length) {
+    endGame();
+    return;
+  }
+  currentQ = QUESTIONS[idx];
+  answered = [false, false];
+  seconds = 20;
+
+  $('manual1').classList.toggle('show', demoMode);
+  $('manual2').classList.toggle('show', demoMode);
+
+  $('roundName').textContent = currentQ.round;
+  $('qCount').textContent = `שאלה ${idx + 1} מתוך ${QUESTIONS.length}`;
+  $('pointsBadge').textContent = currentQ.bonus ? '🔥 בונוס 200 נק׳' : '100 נקודות';
+  $('pointsBadge').className = currentQ.bonus ? 'badge bonus' : 'badge';
+  $('bar').style.width = ((idx) / QUESTIONS.length * 100) + '%';
+
+  $('question').textContent = currentQ.q;
+  $('feedback').textContent = '';
+  $('status1').textContent = 'ממתין לתשובה';
+  $('status2').textContent = 'ממתין לתשובה';
+  $('card1').classList.remove('answered');
+  $('card2').classList.remove('answered');
+
+  const timerEl = $('timer');
+  timerEl.textContent = seconds;
+  timerEl.classList.remove('urgent');
+
+  $('answers').innerHTML = '';
+  currentQ.a.forEach((ans, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'answer-card';
+    btn.innerHTML = `<span class="answer-num">${i + 1}</span><span>${ans}</span>`;
+    btn.disabled = !demoMode;
+    btn.onclick = () => {
+      if (demoMode) finishQuestion();
+    };
+    $('answers').appendChild(btn);
+  });
+
+  $('nextBtn').disabled = true;
+
+  broadcast({
+    type: 'question',
+    round: currentQ.round,
+    q: currentQ.q,
+    a: currentQ.a,
+    number: idx + 1,
+    seconds
+  });
+
+  clearInterval(timer);
+  timer = setInterval(() => {
+    seconds--;
+    timerEl.textContent = seconds;
+    if (seconds <= 5 && seconds > 0) {
+      timerEl.classList.add('urgent');
+      sfx.tick();
+    }
+    broadcast({ type: 'timer', seconds });
+    if (seconds <= 0) {
+      finishQuestion();
+    }
+  }, 1000);
+}
+
+function receiveAnswer(player, choice) {
+  const pIdx = player === 'יאנקיל' ? 0 : 1;
+  if (answered[pIdx] || !currentQ) return;
+  answered[pIdx] = true;
+
+  const isCorrect = choice === currentQ.c;
+  const basePts = currentQ.bonus ? 200 : 100;
+  const speedBonus = (isCorrect && seconds >= 15) ? 50 : 0;
+  const earned = isCorrect ? (basePts + speedBonus) : 0;
+
+  scores[pIdx] += earned;
+  updateScoreboard();
+
+  const card = pIdx === 0 ? $('card1') : $('card2');
+  const status = pIdx === 0 ? $('status1') : $('status2');
+  card.classList.add('answered');
+  status.textContent = isCorrect ? `ענה נכון! +${earned}` : 'טעה';
+
+  if (isCorrect) sfx.correct(); else sfx.wrong();
+
+  const conn = hostConns[player];
+  if (conn && conn.open) {
+    conn.send({ type: 'result', correct: isCorrect, earned });
+  }
+
+  if (answered[0] && answered[1]) {
+    finishQuestion();
+  }
+}
+
+function finishQuestion() {
+  if (!currentQ) return;
+  clearInterval(timer);
+  $('nextBtn').disabled = false;
+  const cards = $('answers').querySelectorAll('.answer-card');
+  cards.forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === currentQ.c) btn.classList.add('correct');
+    else btn.classList.add('wrong');
+  });
+  const rightText = currentQ.a[currentQ.c];
+  $('feedback').textContent = 'התשובה הנכונה: ' + rightText;
+  broadcast({ type: 'reveal', answer: rightText });
+}
+
+function endGame() {
+  clearInterval(timer);
+  currentQ = null;
+  $('bar').style.width = '100%';
+  $('final1').textContent = scores[0];
+  $('final2').textContent = scores[1];
+  let title = 'תיקו! שני אלופים 🏆';
+  if (scores[0] > scores[1]) title = 'יאנקיל הוא אלוף הקרב! 🏆';
+  if (scores[1] > scores[0]) title = 'פיצ הוא אלוף הקרב! 🏆';
+  $('winner').textContent = title;
+  show('end');
+  sfx.win();
+  launchConfetti();
+  broadcast({ type: 'end', winner: title });
+}
+
+// ==================== קונפטי מסך סיום ====================
+function launchConfetti() {
+  const c = $('confetti');
+  const ctx = c.getContext('2d');
+  c.width = window.innerWidth;
+  c.height = window.innerHeight;
+  const pieces = Array.from({ length: 120 }, () => ({
+    x: Math.random() * c.width,
+    y: Math.random() * -c.height,
+    r: 5 + Math.random() * 7,
+    d: 2 + Math.random() * 5,
+    color: ['#00f0ff', '#ff2a85', '#ffd166', '#00f5a0', '#9d4edd'][Math.floor(Math.random() * 5)]
+  }));
+  let frames = 0;
+  function draw() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    pieces.forEach(p => {
+      ctx.fillStyle = p.color;
+      ctx.fillRect(p.x, p.y, p.r, p.r);
+      p.y += p.d;
+      if (p.y > c.height) p.y = -10;
+    });
+    frames++;
+    if (frames < 260) requestAnimationFrame(draw);
+    else ctx.clearRect(0, 0, c.width, c.height);
+  }
+  draw();
+}
+
+// ==================== מצב שלט טלפון ====================
+function connectAs(playerName) {
+  const targetRoom = $('roomInput').value.trim();
+  if (!targetRoom) {
+    $('phoneJoinMsg').textContent = 'נא להזין קוד חדר או לסרוק QR';
+    return;
+  }
+  if (typeof Peer === 'undefined') {
+    $('phoneJoinMsg').textContent = 'שגיאה בטעינת ספריית החיבור';
+    return;
+  }
+  myName = playerName;
+  $('phoneJoinMsg').textContent = 'מתחבר לחדר...';
+
+  if (peer) {
+    try { peer.destroy(); } catch (e) {}
+  }
+
+  peer = new Peer({
+    config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] }
+  });
+  peer.on('open', () => {
+    phoneConn = peer.connect(targetRoom);
+    phoneConn.on('open', () => {
+      phoneConn.send({ type: 'join', player: myName });
+    });
+    phoneConn.on('close', () => {
+      $('phoneFeedback').textContent = 'החיבור נותק. רעננו את העמוד כדי להתחבר שוב.';
+    });
+    phoneConn.on('error', () => {
+      $('phoneJoinMsg').textContent = 'שגיאת חיבור לחדר. בדקו את הקוד ונסו שוב.';
+    });
+    phoneConn.on('data', d => {
+      if (d.type === 'joined') {
+        $('phoneJoin').style.display = 'none';
+        $('phonePlay').style.display = 'block';
+        $('phoneTitle').textContent = 'מחובר בתור ' + myName;
+      }
+      if (d.type === 'question') {
+        $('phoneRound').textContent = d.round;
+        $('phoneTimer').textContent = d.seconds + ' שנ׳';
+        $('phoneQuestion').textContent = d.q;
+        $('phoneFeedback').textContent = '';
+        $('phoneAnswers').innerHTML = '';
+        d.a.forEach((ans, i) => {
+          const btn = document.createElement('button');
+          btn.className = 'answer-card phone-answer';
+          btn.textContent = ans;
+          btn.onclick = () => {
+            if (phoneConn && phoneConn.open) {
+              phoneConn.send({ type: 'answer', player: myName, choice: i });
+              $('phoneFeedback').textContent = 'התשובה נשלחה! ממתין...';
+              $('phoneAnswers').querySelectorAll('button').forEach(b => b.disabled = true);
+            }
+          };
+          $('phoneAnswers').appendChild(btn);
+        });
+      }
+      if (d.type === 'timer') {
+        $('phoneTimer').textContent = d.seconds + ' שנ׳';
+      }
+      if (d.type === 'result') {
+        $('phoneFeedback').textContent = d.correct ? `כל הכבוד! +${d.earned} נק׳` : 'לא הפעם...';
+      }
+      if (d.type === 'reveal') {
+        $('phoneFeedback').textContent = 'התשובה: ' + d.answer;
+      }
+      if (d.type === 'end') {
+        $('phoneQuestion').textContent = d.winner;
+        $('phoneAnswers').innerHTML = '';
+      }
+    });
+  });
+}
+
+// ==================== אירועי כפתורים ====================
+$('soundToggle').onclick = () => {
+  soundEnabled = !soundEnabled;
+  $('soundToggle').textContent = soundEnabled ? '🔊 סאונד: פעיל' : '🔇 סאונד: מושתק';
+};
+$('hostBtn').onclick = startHost;
+$('joinBtn').onclick = () => {
+  show('phone');
+  const p = new URLSearchParams(location.search).get('join');
+  if (p) $('roomInput').value = p;
+};
+$('pickYankil').onclick = () => connectAs('יאנקיל');
+$('pickPitz').onclick = () => connectAs('פיצ');
+$('startBtn').onclick = () => {
+  demoMode = false;
+  idx = 0; scores = [0, 0]; updateScoreboard();
+  show('game');
+  startQuestion();
+};
+$('demoStartBtn').onclick = () => {
+  demoMode = true;
+  idx = 0; scores = [0, 0]; updateScoreboard();
+  show('game');
+  startQuestion();
+};
+$('nextBtn').onclick = () => { idx++; startQuestion(); };
+$('revealBtn').onclick = finishQuestion;
+$('againBtn').onclick = () => {
+  idx = 0;
+  scores = [0, 0];
+  updateScoreboard();
+  show('game');
+  startQuestion();
+};
+
+// זיהוי אוטומטי של כניסה מסריקת QR
+const joinParam = new URLSearchParams(location.search).get('join');
+if (joinParam) {
+  show('phone');
+  $('roomInput').value = joinParam;
+}
+</script>
+</body>
+</html>
